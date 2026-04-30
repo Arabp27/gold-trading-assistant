@@ -1,0 +1,19 @@
+const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+const auth = require('../middleware/auth');
+const premium = require('../middleware/premium');
+const router = express.Router();
+const prisma = new PrismaClient();
+
+router.get('/active', auth, premium, async (req, res) => {
+  const signals = await prisma.signal.findMany({ where: { status: 'ACTIVE' }, orderBy: { createdAt: 'desc' } });
+  await prisma.user.update({ where: { id: req.user.id }, data: { viewedSignals: [...new Set([...req.user.viewedSignals || [], ...signals.map(s => s.id)])] } });
+  res.json(signals);
+});
+
+router.get('/history', auth, premium, async (req, res) => {
+  const history = await prisma.signal.findMany({ where: { status: { in: ['HIT_TP', 'HIT_SL', 'INVALIDATED'] } }, orderBy: { updatedAt: 'desc' } });
+  res.json(history);
+});
+
+module.exports = router;

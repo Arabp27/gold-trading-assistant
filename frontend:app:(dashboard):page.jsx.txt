@@ -1,0 +1,32 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import SignalCard from '@/components/SignalCard';
+
+export default function Dashboard() {
+  const [signals, setSignals] = useState([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!localStorage.getItem('token')) router.push('/login');
+    const fetchSignals = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/signals/active`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        });
+        if (!res.ok) throw new Error('Premium required');
+        setSignals(await res.json());
+      } catch (e) { console.error(e); }
+    };
+    fetchSignals();
+  }, [router]);
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6">Active Trade Signals</h1>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {signals.map(s => <SignalCard key={s.id} signal={s} onClick={() => router.push(`/signal/${s.id}`)} />)}
+      </div>
+    </div>
+  );
+}

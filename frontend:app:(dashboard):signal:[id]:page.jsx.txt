@@ -1,0 +1,44 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+
+export default function SignalDetail() {
+  const { id } = useParams();
+  const router = useRouter();
+  const [signal, setSignal] = useState(null);
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/signals/active`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    }).then(res => res.json()).then(data => {
+      const found = data.find(s => s.id === id);
+      if (!found) router.push('/');
+      else setSignal(found);
+    });
+  }, [id, router]);
+
+  if (!signal) return <div className="p-10 text-center">Loading...</div>;
+
+  return (
+    <div className="p-6 max-w-3xl mx-auto">
+      <button onClick={() => router.back()} className="mb-4 text-accent-gold text-sm">← Back</button>
+      <div className="bg-bg-secondary p-6 rounded-2xl border border-gray-700">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold">{signal.direction} XAUUSD</h1>
+          <span className={`px-3 py-1 rounded-full text-sm ${signal.direction === 'BUY' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'}`}>{signal.status}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
+          <div className="bg-bg-primary p-3 rounded">Entry: <strong>{signal.entryZone}</strong></div>
+          <div className="bg-bg-primary p-3 rounded">SL: <strong>{signal.stopLoss}</strong></div>
+          <div className="bg-bg-primary p-3 rounded">TP: <strong>{signal.takeProfit}</strong></div>
+          <div className="bg-bg-primary p-3 rounded">Confidence: <strong>{signal.confidence}</strong></div>
+        </div>
+        <h3 className="text-lg font-semibold text-accent-gold mb-2">💡 Why This Trade?</h3>
+        <p className="text-gray-300 leading-relaxed bg-bg-primary p-4 rounded-lg mb-4">{signal.explanation}</p>
+        <div className="bg-blue-900/30 border border-blue-500/30 p-4 rounded-lg text-sm text-blue-200">
+          ⚠️ Risk Management: Never risk >2% per trade. Wait for price confirmation.
+        </div>
+      </div>
+    </div>
+  );
+}

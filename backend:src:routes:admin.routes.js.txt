@@ -1,0 +1,19 @@
+const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+const auth = require('../middleware/auth');
+const router = express.Router();
+const prisma = new PrismaClient();
+
+// Simple admin check middleware (replace with DB role check in prod)
+const isAdmin = (req, res, next) => {
+  if (req.user.email !== 'admin@goldapp.com') return res.status(403).json({ error: 'Admin only' });
+  next();
+};
+
+router.post('/signal', auth, isAdmin, async (req, res) => {
+  const { direction, entryZone, stopLoss, takeProfit, confidence, explanation } = req.body;
+  const signal = await prisma.signal.create({ data: { direction, entryZone, stopLoss: parseFloat(stopLoss), takeProfit: parseFloat(takeProfit), confidence, explanation } });
+  res.status(201).json(signal);
+});
+
+module.exports = router;

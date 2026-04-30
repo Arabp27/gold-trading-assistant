@@ -1,0 +1,14 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ['./app/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        bg: { primary: '#0B0E11', secondary: '#151A21' },
+        accent: { gold: '#FFD700', green: '#10B981', red: '#EF4444' },
+        text: { primary: '#F3F4F6', secondary: '#9CA3AF' }
+      }
+    }
+  },
+  plugins: []
+}

@@ -1,0 +1,22 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
+export default function DashboardLayout({ children }) {
+  const router = useRouter();
+  const logout = () => { localStorage.removeItem('token'); localStorage.removeItem('status'); router.push('/login'); };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <nav className="bg-bg-secondary border-b border-gray-800 px-6 py-4 flex justify-between items-center">
+        <div className="flex gap-4">
+          <Link href="/" className="text-accent-gold font-bold hover:opacity-80">Signals</Link>
+          <Link href="/history" className="text-text-secondary hover:text-white">History</Link>
+          <Link href="/news" className="text-text-secondary hover:text-white">News</Link>
+        </div>
+        <button onClick={logout} className="text-red-400 hover:text-red-300 text-sm">Logout</button>
+      </nav>
+      <main className="flex-1">{children}</main>
+    </div>
+  );
+}
